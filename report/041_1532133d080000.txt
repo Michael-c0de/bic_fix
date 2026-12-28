@@ -1,0 +1,43 @@
+------------[ cut here ]------------
+skb_assert_len
+WARNING: CPU: 1 PID: 3612 at include/linux/skbuff.h:2493 skb_assert_len include/linux/skbuff.h:2493 [inline]
+WARNING: CPU: 1 PID: 3612 at include/linux/skbuff.h:2493 __dev_queue_xmit+0x23a8/0x3ad0 net/core/dev.c:4171
+Modules linked in:
+CPU: 1 PID: 3612 Comm: syz-executor281 Not tainted 6.0.0-rc1-syzkaller-00399-g15b3f48a4339 #0
+Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 07/22/2022
+RIP: 0010:skb_assert_len include/linux/skbuff.h:2493 [inline]
+RIP: 0010:__dev_queue_xmit+0x23a8/0x3ad0 net/core/dev.c:4171
+Code: 89 de e8 3b 94 25 fa 84 db 75 21 e8 b2 97 25 fa 48 c7 c6 60 57 f4 8a 48 c7 c7 60 2b f4 8a c6 05 53 1a 73 06 01 e8 e5 c8 e3 01 <0f> 0b e8 91 97 25 fa 0f b6 1d 3f 1a 73 06 31 ff 89 de e8 01 94 25
+RSP: 0018:ffffc9000375f768 EFLAGS: 00010286
+RAX: 0000000000000000 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: ffff88807d1a9d80 RSI: ffffffff8161f5a8 RDI: fffff520006ebedf
+RBP: ffff88801bbba83a R08: 0000000000000005 R09: 0000000000000000
+R10: 0000000080000000 R11: 0000000000000000 R12: 0000000000000000
+R13: 0000000000000000 R14: ffff88801bbba790 R15: ffff88801bbba780
+FS:  000055555621a300(0000) GS:ffff8880b9b00000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 00000000200033c8 CR3: 000000007e7c7000 CR4: 0000000000350ee0
+Call Trace:
+ <TASK>
+ dev_queue_xmit include/linux/netdevice.h:2994 [inline]
+ raw_sendmsg+0x538/0x790 net/ieee802154/socket.c:294
+ sock_sendmsg_nosec net/socket.c:714 [inline]
+ sock_sendmsg+0xcf/0x120 net/socket.c:734
+ ____sys_sendmsg+0x334/0x810 net/socket.c:2482
+ ___sys_sendmsg+0x110/0x1b0 net/socket.c:2536
+ __sys_sendmmsg+0x18b/0x460 net/socket.c:2622
+ __do_sys_sendmmsg net/socket.c:2651 [inline]
+ __se_sys_sendmmsg net/socket.c:2648 [inline]
+ __x64_sys_sendmmsg+0x99/0x100 net/socket.c:2648
+ do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+ do_syscall_64+0x35/0xb0 arch/x86/entry/common.c:80
+ entry_SYSCALL_64_after_hwframe+0x63/0xcd
+RIP: 0033:0x7f8fb64ffb99
+Code: 28 c3 e8 2a 14 00 00 66 2e 0f 1f 84 00 00 00 00 00 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 c7 c1 c0 ff ff ff f7 d8 64 89 01 48
+RSP: 002b:00007ffca8a8c7e8 EFLAGS: 00000246 ORIG_RAX: 0000000000000133
+RAX: ffffffffffffffda RBX: 0000000000000000 RCX: 00007f8fb64ffb99
+RDX: 0000000000000002 RSI: 00000000200033c0 RDI: 0000000000000003
+RBP: 00007f8fb64c3d40 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000246 R12: 00007f8fb64c3dd0
+R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+ </TASK>

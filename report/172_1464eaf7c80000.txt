@@ -1,0 +1,49 @@
+Out of memory (oom_kill_allocating_task): Killed process 7338 (syz-executor.3) total-vm:50576kB, anon-rss:368kB, file-rss:8192kB, shmem-rss:0kB, UID:0 pgtables:72kB oom_score_adj:0
+==================================================================
+BUG: KASAN: null-ptr-deref in instrument_atomic_read include/linux/instrumented.h:68 [inline]
+BUG: KASAN: null-ptr-deref in atomic_read include/linux/atomic/atomic-instrumented.h:27 [inline]
+BUG: KASAN: null-ptr-deref in page_ref_count include/linux/page_ref.h:67 [inline]
+BUG: KASAN: null-ptr-deref in put_page_testzero include/linux/mm.h:996 [inline]
+BUG: KASAN: null-ptr-deref in folio_put_testzero include/linux/mm.h:1002 [inline]
+BUG: KASAN: null-ptr-deref in folio_put include/linux/mm.h:1429 [inline]
+BUG: KASAN: null-ptr-deref in filemap_fault+0x544/0x24a0 mm/filemap.c:3382
+Read of size 4 at addr 0000000000000028 by task syz-executor.3/7338
+
+CPU: 3 PID: 7338 Comm: syz-executor.3 Not tainted 6.3.0-syzkaller-12049-g58390c8ce1bd #0
+Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.14.0-2 04/01/2014
+Call Trace:
+ <TASK>
+ __dump_stack lib/dump_stack.c:88 [inline]
+ dump_stack_lvl+0xd9/0x150 lib/dump_stack.c:106
+ print_report mm/kasan/report.c:465 [inline]
+ kasan_report+0xec/0x130 mm/kasan/report.c:572
+ check_region_inline mm/kasan/generic.c:181 [inline]
+ kasan_check_range+0x141/0x190 mm/kasan/generic.c:187
+ instrument_atomic_read include/linux/instrumented.h:68 [inline]
+ atomic_read include/linux/atomic/atomic-instrumented.h:27 [inline]
+ page_ref_count include/linux/page_ref.h:67 [inline]
+ put_page_testzero include/linux/mm.h:996 [inline]
+ folio_put_testzero include/linux/mm.h:1002 [inline]
+ folio_put include/linux/mm.h:1429 [inline]
+ filemap_fault+0x544/0x24a0 mm/filemap.c:3382
+ __do_fault+0x107/0x600 mm/memory.c:4176
+ do_read_fault mm/memory.c:4530 [inline]
+ do_fault mm/memory.c:4659 [inline]
+ do_pte_missing mm/memory.c:3647 [inline]
+ handle_pte_fault mm/memory.c:4947 [inline]
+ __handle_mm_fault+0x28bc/0x41c0 mm/memory.c:5089
+ handle_mm_fault+0x2af/0x9f0 mm/memory.c:5243
+ do_user_addr_fault+0x51a/0x1210 arch/x86/mm/fault.c:1440
+ handle_page_fault arch/x86/mm/fault.c:1534 [inline]
+ exc_page_fault+0x98/0x170 arch/x86/mm/fault.c:1590
+ asm_exc_page_fault+0x26/0x30 arch/x86/include/asm/idtentry.h:570
+RIP: 0033:0x7f4d840af680
+Code: Unable to access opcode bytes at 0x7f4d840af656.
+RSP: 002b:00007fff7dc61a18 EFLAGS: 00010293
+RAX: 0000000000000000 RBX: 0000000000000b11 RCX: 00007f4d840b0e91
+RDX: 00007fff7dc61a60 RSI: 0000000000000000 RDI: 0000000000000000
+RBP: 00007fff7dc61aec R08: 0000000000000000 R09: 00007fff7dd65080
+R10: 0000000000000000 R11: 0000000000000293 R12: 0000000000000032
+R13: 00000000000d74ca R14: 000000000000000f R15: 00007fff7dc61b50
+ </TASK>
+==================================================================

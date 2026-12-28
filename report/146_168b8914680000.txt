@@ -1,0 +1,37 @@
+------------[ cut here ]------------
+WARNING: CPU: 0 PID: 1486 at net/core/dev.c:9596 dev_index_reserve+0x1a2/0x1c0 net/core/dev.c:9596
+Modules linked in:
+CPU: 0 PID: 1486 Comm: syz-executor.2 Not tainted 6.5.0-syzkaller-12728-ga48fa7efaf11 #0
+Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 07/26/2023
+RIP: 0010:dev_index_reserve+0x1a2/0x1c0 net/core/dev.c:9596
+Code: 00 31 d2 4d 8d 45 50 b9 ff ff ff 7f 48 8d 74 24 20 e8 62 00 03 02 4c 89 e7 89 c3 e8 f8 01 12 02 e9 48 ff ff ff e8 2e 4a 57 f9 <0f> 0b bb ea ff ff ff e9 52 ff ff ff e8 1d 4b 0e 02 66 66 2e 0f 1f
+RSP: 0018:ffffc9000a29fc30 EFLAGS: 00010293
+RAX: 0000000000000000 RBX: 00000000e7009665 RCX: 0000000000000000
+RDX: ffff88801e513b80 RSI: ffffffff88308792 RDI: 0000000000000005
+RBP: 1ffff92001453f86 R08: 0000000000000005 R09: 0000000000000000
+R10: 00000000e7009665 R11: 0000000000000000 R12: ffff888094ddc010
+R13: ffff88807ad29d40 R14: ffff888094ddc000 R15: ffff888094ddc0f8
+FS:  00007f631a8806c0(0000) GS:ffff8880b9800000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 0000555555e52938 CR3: 000000007d2ec000 CR4: 00000000003506f0
+Call Trace:
+ <TASK>
+ register_netdevice+0x69a/0x1490 net/core/dev.c:10084
+ tun_set_iff drivers/net/tun.c:2850 [inline]
+ __tun_chr_ioctl+0x3091/0x4700 drivers/net/tun.c:3118
+ vfs_ioctl fs/ioctl.c:51 [inline]
+ __do_sys_ioctl fs/ioctl.c:871 [inline]
+ __se_sys_ioctl fs/ioctl.c:857 [inline]
+ __x64_sys_ioctl+0x18f/0x210 fs/ioctl.c:857
+ do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+ do_syscall_64+0x38/0xb0 arch/x86/entry/common.c:80
+ entry_SYSCALL_64_after_hwframe+0x63/0xcd
+RIP: 0033:0x7f6319a7cae9
+Code: 28 00 00 00 75 05 48 83 c4 28 c3 e8 e1 20 00 00 90 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 c7 c1 b0 ff ff ff f7 d8 64 89 01 48
+RSP: 002b:00007f631a8800c8 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+RAX: ffffffffffffffda RBX: 00007f6319b9c050 RCX: 00007f6319a7cae9
+RDX: 00000000200000c0 RSI: 00000000400454ca RDI: 0000000000000003
+RBP: 00007f6319ac847a R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000000
+R13: 000000000000000b R14: 00007f6319b9c050 R15: 00007f6319cbfa48
+ </TASK>

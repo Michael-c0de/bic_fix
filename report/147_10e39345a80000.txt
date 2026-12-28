@@ -1,0 +1,197 @@
+exFAT-fs (loop2): failed to load upcase table (idx : 0x0000f98d, chksum : 0xf69da9a4, utbl_chksum : 0xe619d30d)
+======================================================
+WARNING: possible circular locking dependency detected
+6.5.0-rc4-syzkaller #0 Not tainted
+------------------------------------------------------
+syz-executor.2/21661 is trying to acquire lock:
+ffff888086940360 (&mm->mmap_lock){++++}-{3:3}, at: mmap_read_lock_killable include/linux/mmap_lock.h:157 [inline]
+ffff888086940360 (&mm->mmap_lock){++++}-{3:3}, at: get_mmap_lock_carefully mm/memory.c:5272 [inline]
+ffff888086940360 (&mm->mmap_lock){++++}-{3:3}, at: lock_mm_and_find_vma+0x3fb/0x780 mm/memory.c:5323
+
+but task is already holding lock:
+ffff8880851720e0 (&sbi->s_lock#2){+.+.}-{3:3}, at: exfat_iterate+0x117/0xb40 fs/exfat/dir.c:232
+
+which lock already depends on the new lock.
+
+
+the existing dependency chain (in reverse order) is:
+
+-> #2 (&sbi->s_lock#2){+.+.}-{3:3}:
+       __mutex_lock_common kernel/locking/mutex.c:603 [inline]
+       __mutex_lock+0x181/0x1340 kernel/locking/mutex.c:747
+       exfat_get_block+0x187/0x17b0 fs/exfat/inode.c:280
+       do_mpage_readpage+0x6f8/0x1ab0 fs/mpage.c:234
+       mpage_readahead+0x344/0x580 fs/mpage.c:382
+       read_pages+0x1d1/0xda0 mm/readahead.c:160
+       page_cache_ra_unbounded+0x457/0x5e0 mm/readahead.c:269
+       do_page_cache_ra mm/readahead.c:299 [inline]
+       page_cache_ra_order+0x72b/0xa80 mm/readahead.c:559
+       ondemand_readahead+0x540/0x1150 mm/readahead.c:681
+       page_cache_sync_ra+0x174/0x1d0 mm/readahead.c:708
+       page_cache_sync_readahead include/linux/pagemap.h:1213 [inline]
+       filemap_get_pages+0xc05/0x1820 mm/filemap.c:2563
+       filemap_read+0x373/0xd00 mm/filemap.c:2658
+       generic_file_read_iter+0x346/0x450 mm/filemap.c:2837
+       __kernel_read+0x301/0x8a0 fs/read_write.c:428
+       kernel_read+0xc4/0x1b0 fs/read_write.c:446
+       prepare_binprm fs/exec.c:1668 [inline]
+       search_binary_handler fs/exec.c:1722 [inline]
+       exec_binprm fs/exec.c:1780 [inline]
+       bprm_execve fs/exec.c:1855 [inline]
+       bprm_execve+0x729/0x1a50 fs/exec.c:1811
+       do_execveat_common.isra.0+0x5d3/0x740 fs/exec.c:1963
+       do_execveat fs/exec.c:2048 [inline]
+       __do_sys_execveat fs/exec.c:2122 [inline]
+       __se_sys_execveat fs/exec.c:2116 [inline]
+       __x64_sys_execveat+0xda/0x120 fs/exec.c:2116
+       do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+       do_syscall_64+0x38/0xb0 arch/x86/entry/common.c:80
+       entry_SYSCALL_64_after_hwframe+0x63/0xcd
+
+-> #1 (mapping.invalidate_lock#4){.+.+}-{3:3}:
+       down_read+0x9c/0x470 kernel/locking/rwsem.c:1520
+       filemap_invalidate_lock_shared include/linux/fs.h:826 [inline]
+       filemap_fault+0x276/0x2680 mm/filemap.c:3289
+       __do_fault+0x107/0x5f0 mm/memory.c:4198
+       do_read_fault mm/memory.c:4547 [inline]
+       do_fault mm/memory.c:4670 [inline]
+       do_pte_missing mm/memory.c:3664 [inline]
+       handle_pte_fault mm/memory.c:4939 [inline]
+       __handle_mm_fault+0x27e0/0x3b80 mm/memory.c:5079
+       handle_mm_fault+0x2ab/0x9d0 mm/memory.c:5233
+       do_user_addr_fault+0x446/0xfc0 arch/x86/mm/fault.c:1392
+       handle_page_fault arch/x86/mm/fault.c:1486 [inline]
+       exc_page_fault+0x5c/0xd0 arch/x86/mm/fault.c:1542
+       asm_exc_page_fault+0x26/0x30 arch/x86/include/asm/idtentry.h:570
+       do_strncpy_from_user lib/strncpy_from_user.c:41 [inline]
+       strncpy_from_user+0x165/0x300 lib/strncpy_from_user.c:139
+       getname_flags.part.0+0x93/0x4d0 fs/namei.c:151
+       getname_flags+0x9c/0xf0 include/linux/audit.h:319
+       user_path_at_empty+0x2c/0x60 fs/namei.c:2906
+       user_path_at include/linux/namei.h:57 [inline]
+       __do_sys_open_tree fs/namespace.c:2720 [inline]
+       __se_sys_open_tree fs/namespace.c:2687 [inline]
+       __x64_sys_open_tree+0x28e/0x440 fs/namespace.c:2687
+       do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+       do_syscall_64+0x38/0xb0 arch/x86/entry/common.c:80
+       entry_SYSCALL_64_after_hwframe+0x63/0xcd
+
+-> #0 (&mm->mmap_lock){++++}-{3:3}:
+       check_prev_add kernel/locking/lockdep.c:3142 [inline]
+       check_prevs_add kernel/locking/lockdep.c:3261 [inline]
+       validate_chain kernel/locking/lockdep.c:3876 [inline]
+       __lock_acquire+0x2e3d/0x5de0 kernel/locking/lockdep.c:5144
+       lock_acquire kernel/locking/lockdep.c:5761 [inline]
+       lock_acquire+0x1ae/0x510 kernel/locking/lockdep.c:5726
+       down_read_killable+0x9f/0x4b0 kernel/locking/rwsem.c:1543
+       mmap_read_lock_killable include/linux/mmap_lock.h:157 [inline]
+       get_mmap_lock_carefully mm/memory.c:5272 [inline]
+       lock_mm_and_find_vma+0x3fb/0x780 mm/memory.c:5323
+       do_user_addr_fault+0x3fd/0xfc0 arch/x86/mm/fault.c:1364
+       handle_page_fault arch/x86/mm/fault.c:1486 [inline]
+       exc_page_fault+0x5c/0xd0 arch/x86/mm/fault.c:1542
+       asm_exc_page_fault+0x26/0x30 arch/x86/include/asm/idtentry.h:570
+       filldir64+0x289/0x5d0 fs/readdir.c:335
+       dir_emit_dot include/linux/fs.h:3180 [inline]
+       dir_emit_dots include/linux/fs.h:3191 [inline]
+       exfat_iterate+0x577/0xb40 fs/exfat/dir.c:235
+       iterate_dir+0x201/0x740 fs/readdir.c:67
+       __do_sys_getdents64 fs/readdir.c:369 [inline]
+       __se_sys_getdents64 fs/readdir.c:354 [inline]
+       __x64_sys_getdents64+0x14f/0x2e0 fs/readdir.c:354
+       do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+       do_syscall_64+0x38/0xb0 arch/x86/entry/common.c:80
+       entry_SYSCALL_64_after_hwframe+0x63/0xcd
+
+other info that might help us debug this:
+
+Chain exists of:
+  &mm->mmap_lock --> mapping.invalidate_lock#4 --> &sbi->s_lock#2
+
+ Possible unsafe locking scenario:
+
+       CPU0                    CPU1
+       ----                    ----
+  lock(&sbi->s_lock#2);
+                               lock(mapping.invalidate_lock#4);
+                               lock(&sbi->s_lock#2);
+  rlock(&mm->mmap_lock);
+
+ *** DEADLOCK ***
+
+3 locks held by syz-executor.2/21661:
+ #0: ffff8880219b7b48 (&f->f_pos_lock){+.+.}-{3:3}, at: __fdget_pos+0x99/0xb0 fs/file.c:1046
+ #1: ffff8880747ce9f0 (&sb->s_type->i_mutex_key#22){++++}-{3:3}, at: iterate_dir+0x535/0x740 fs/readdir.c:57
+ #2: ffff8880851720e0 (&sbi->s_lock#2){+.+.}-{3:3}, at: exfat_iterate+0x117/0xb40 fs/exfat/dir.c:232
+
+stack backtrace:
+CPU: 0 PID: 21661 Comm: syz-executor.2 Not tainted 6.5.0-rc4-syzkaller #0
+Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 07/12/2023
+Call Trace:
+ <TASK>
+ __dump_stack lib/dump_stack.c:88 [inline]
+ dump_stack_lvl+0xd9/0x1b0 lib/dump_stack.c:106
+ check_noncircular+0x311/0x3f0 kernel/locking/lockdep.c:2195
+ check_prev_add kernel/locking/lockdep.c:3142 [inline]
+ check_prevs_add kernel/locking/lockdep.c:3261 [inline]
+ validate_chain kernel/locking/lockdep.c:3876 [inline]
+ __lock_acquire+0x2e3d/0x5de0 kernel/locking/lockdep.c:5144
+ lock_acquire kernel/locking/lockdep.c:5761 [inline]
+ lock_acquire+0x1ae/0x510 kernel/locking/lockdep.c:5726
+ down_read_killable+0x9f/0x4b0 kernel/locking/rwsem.c:1543
+ mmap_read_lock_killable include/linux/mmap_lock.h:157 [inline]
+ get_mmap_lock_carefully mm/memory.c:5272 [inline]
+ lock_mm_and_find_vma+0x3fb/0x780 mm/memory.c:5323
+ do_user_addr_fault+0x3fd/0xfc0 arch/x86/mm/fault.c:1364
+ handle_page_fault arch/x86/mm/fault.c:1486 [inline]
+ exc_page_fault+0x5c/0xd0 arch/x86/mm/fault.c:1542
+ asm_exc_page_fault+0x26/0x30 arch/x86/include/asm/idtentry.h:570
+RIP: 0010:filldir64+0x289/0x5d0 fs/readdir.c:335
+Code: ff ff ff 31 db e8 17 5e 98 ff 89 d8 48 83 c4 48 5b 5d 41 5c 41 5d 41 5e 41 5f c3 e8 01 5e 98 ff 0f 01 cb 0f ae e8 48 8b 04 24 <49> 89 47 08 e8 ee 5d 98 ff 4c 8b 7c 24 28 48 8b 74 24 10 49 89 37
+RSP: 0018:ffffc9000412fbd0 EFLAGS: 00050293
+RAX: 0000000000000000 RBX: ffffc9000412fe90 RCX: 0000000000000000
+RDX: ffff888076c8a200 RSI: ffffffff81ecc23f RDI: 0000000000000006
+RBP: 0000000000000001 R08: 0000000000000006 R09: 0000000020000080
+R10: 0000000020000098 R11: 0000000000000000 R12: 0000000020000098
+R13: 0000000000000018 R14: ffffffff8a862980 R15: 0000000020000080
+ dir_emit_dot include/linux/fs.h:3180 [inline]
+ dir_emit_dots include/linux/fs.h:3191 [inline]
+ exfat_iterate+0x577/0xb40 fs/exfat/dir.c:235
+ iterate_dir+0x201/0x740 fs/readdir.c:67
+ __do_sys_getdents64 fs/readdir.c:369 [inline]
+ __se_sys_getdents64 fs/readdir.c:354 [inline]
+ __x64_sys_getdents64+0x14f/0x2e0 fs/readdir.c:354
+ do_syscall_x64 arch/x86/entry/common.c:50 [inline]
+ do_syscall_64+0x38/0xb0 arch/x86/entry/common.c:80
+ entry_SYSCALL_64_after_hwframe+0x63/0xcd
+RIP: 0033:0x7f7374a7cae9
+Code: 28 00 00 00 75 05 48 83 c4 28 c3 e8 e1 20 00 00 90 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 c7 c1 b0 ff ff ff f7 d8 64 89 01 48
+RSP: 002b:00007f73758460c8 EFLAGS: 00000246 ORIG_RAX: 00000000000000d9
+RAX: ffffffffffffffda RBX: 00007f7374b9bf80 RCX: 00007f7374a7cae9
+RDX: 0000000000000098 RSI: 0000000020000080 RDI: 0000000000000006
+RBP: 00007f7374ac847a R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000000
+R13: 000000000000000b R14: 00007f7374b9bf80 R15: 00007ffce2889e08
+ </TASK>
+----------------
+Code disassembly (best guess), 3 bytes skipped:
+   0:	31 db                	xor    %ebx,%ebx
+   2:	e8 17 5e 98 ff       	call   0xff985e1e
+   7:	89 d8                	mov    %ebx,%eax
+   9:	48 83 c4 48          	add    $0x48,%rsp
+   d:	5b                   	pop    %rbx
+   e:	5d                   	pop    %rbp
+   f:	41 5c                	pop    %r12
+  11:	41 5d                	pop    %r13
+  13:	41 5e                	pop    %r14
+  15:	41 5f                	pop    %r15
+  17:	c3                   	ret
+  18:	e8 01 5e 98 ff       	call   0xff985e1e
+  1d:	0f 01 cb             	stac
+  20:	0f ae e8             	lfence
+  23:	48 8b 04 24          	mov    (%rsp),%rax
+* 27:	49 89 47 08          	mov    %rax,0x8(%r15) <-- trapping instruction
+  2b:	e8 ee 5d 98 ff       	call   0xff985e1e
+  30:	4c 8b 7c 24 28       	mov    0x28(%rsp),%r15
+  35:	48 8b 74 24 10       	mov    0x10(%rsp),%rsi
+  3a:	49 89 37             	mov    %rsi,(%r15)
